@@ -31,10 +31,7 @@ const CARDS_POR_CARGA = 6;
 let cargando = false;            
 
 
-function getRandomElement(arr) {
-    const indiceAleatorio = Math.floor(Math.random() * arr.length);
-    return arr[indiceAleatorio];
-}
+const getRandomElement = arr => arr[Math.floor(Math.random() * arr.length)];
 
 
 function crearCard() {
@@ -68,74 +65,49 @@ function crearCard() {
 
 function generarCards(cantidad) {
     const container = document.getElementById('cards-container');
-
     let cardsHTML = '';
 
-    // Crear tantas cards como se solicite (o hasta el límite)
     for (let i = 0; i < cantidad && contadorCards < MAX_CARDS; i++) {
         const card = crearCard();
-        if (card) {
-            cardsHTML += card;
-        }
+        if (card) cardsHTML += card;
     }
 
     container.innerHTML += cardsHTML;
-
     actualizarContador();
 }
 
 
 function actualizarContador() {
-    const contadorElement = document.getElementById('contador-cards');
-    if (contadorElement) {
-        contadorElement.textContent = `${contadorCards} / ${MAX_CARDS}`;
-    }
+    const contador = document.getElementById('contador-cards');
+    if (contador) contador.textContent = `${contadorCards} / ${MAX_CARDS}`;
 }
 
 
-function estaCercaDelFinal() {
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-
-    const scrollHeight = document.documentElement.scrollHeight;
-
-    const clientHeight = document.documentElement.clientHeight;
-
-    const distanciaAlFinal = scrollHeight - (scrollTop + clientHeight);
-
-    return distanciaAlFinal < 300;
-}
+const estaCercaDelFinal = () =>
+    document.documentElement.scrollHeight - (window.scrollY + window.innerHeight) < 300;
 
 
 function cargarMasCards() {
-    if (cargando || contadorCards >= MAX_CARDS) {
-        return;
-    }
+    if (cargando || contadorCards >= MAX_CARDS || !estaCercaDelFinal()) return;
 
-    if (estaCercaDelFinal()) {
-        cargando = true;  
+    cargando = true;
+    const loading = document.getElementById('loading');
+    loading.style.display = 'block';
 
-        const loading = document.getElementById('loading');
-        loading.style.display = 'block';
+    setTimeout(() => {
+        generarCards(CARDS_POR_CARGA);
+        loading.style.display = 'none';
 
-        setTimeout(() => {
-            // Generar más cards
-            generarCards(CARDS_POR_CARGA);
+        if (contadorCards >= MAX_CARDS) {
+            document.getElementById('limite-alcanzado').style.display = 'block';
+        }
 
-            loading.style.display = 'none';
-
-            // Verificar si llegamos al límite
-            if (contadorCards >= MAX_CARDS) {
-                document.getElementById('limite-alcanzado').style.display = 'block';
-            }
-
-            cargando = false;  
-        }, 100);  
-    }
+        cargando = false;
+    }, 100);
 }
 
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', () => {
     generarCards(12);
-
     window.addEventListener('scroll', cargarMasCards);
 });
