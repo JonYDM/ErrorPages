@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Inicio - UTEZ{% endblock %}
+
+{% block navbar_imagen %}
+{% endblock %}
+
+{% block contenido %}
+<div class="text-center py-5">
+    <h1 class="display-4">Bienvenido a UTEZ</h1>
+    <p class="lead">Universidad Tecnológica Emiliano Zapata</p>
+    <hr class="my-4">
+    <p>Explora nuestras carreras de tecnología haciendo click en el menú.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'core:onepage' %}" role="button">Ver Carreras</a>
+</div>
+{% endblock %}
